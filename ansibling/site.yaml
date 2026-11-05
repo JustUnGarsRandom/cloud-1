@@ -1,1 +1,2 @@
-- import_playbook: docker.yaml
+- name: Import docker playbook
+  import_playbook: docker.yaml
