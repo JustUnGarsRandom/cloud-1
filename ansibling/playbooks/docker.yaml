@@ -1,5 +1,5 @@
 - name: Prepare Docker host
-  hosts: dependencies
+  hosts: cloud1
   become: true
   roles:
     - docker

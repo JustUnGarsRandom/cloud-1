@@ -1,10 +1,4 @@
 wordpress_app_dir: /opt/wordpress
 wordpress_image: wordpress:6-apache
-wordpress_db_image: mariadb:11
-# wordpress_db_name: wordpress
-# wordpress_db_user: arlegir
-wordpress_http_port: 8080 # To delete after caddy
-
-# docker state
 wordpress_state: present
 wordpress_remove_volumes: false

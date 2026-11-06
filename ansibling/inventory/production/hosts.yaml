@@ -1,6 +1,6 @@
 all:
   children:
-    dependencies:
+    cloud1:
       hosts:
         localhost:
           ansible_connection: local
