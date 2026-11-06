@@ -1,5 +1,5 @@
 - name: Deploy WordPress
-  hosts: dependencies
+  hosts: cloud1
   become: true
   roles:
     - wordpress
