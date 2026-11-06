@@ -1,2 +1,5 @@
 - name: Import docker playbook
-  import_playbook: docker.yaml
+  import_playbook: playbooks/docker.yaml
+
+- name: Import wordpress playbook
+  import_playbook: playbooks/wordpress.yaml
