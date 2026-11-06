@@ -1,0 +1,5 @@
+- name: Prepare Docker host
+  hosts: dependencies
+  become: true
+  roles:
+    - docker

@@ -1,0 +1,5 @@
+docker_packages:
+  - docker.io
+  - docker-buildx
+  - docker-compose-v2
+docker_network_name: proxy
