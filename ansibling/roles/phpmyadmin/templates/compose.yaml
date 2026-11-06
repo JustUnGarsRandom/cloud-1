@@ -1,0 +1,16 @@
+services:
+  phpmyadmin:
+    image: {{ phpmyadmin_image }}
+    container_name: phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mariadb
+    networks: [db, proxy]
+
+networks:
+  db:
+    external: true
+    name: {{ docker_db_network_name }}
+  proxy:
+    external: true
+    name: {{ docker_network_name }}

@@ -1,0 +1,5 @@
+- name: Deploy mariadb
+  hosts: dependencies
+  become: true
+  roles:
+    - mariadb

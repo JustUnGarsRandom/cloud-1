@@ -1,0 +1,4 @@
+mariadb_app_dir: /opt/mariadb
+mariadb_image: mariadb:11
+mariadb_state: present
+mariadb_remove_volumes: false
