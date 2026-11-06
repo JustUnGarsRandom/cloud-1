@@ -3,8 +3,8 @@ caddy_image: caddy:2
 caddy_state: present
 caddy_remove_volumes: false
 
-#caddy_sites:
-#  - address: "http://localhost"
-#    upstream: "wordpress:80"
-#  - address: "http:pma.localhost"
-#    upstream: "phpmyadmin:80"
+# caddy_sites:
+#   - address: "http://localhost"
+#     upstream: "wordpress:80"
+#   - address: "http:pma.localhost"
+#     upstream: "phpmyadmin:80"
