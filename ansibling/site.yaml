@@ -1,5 +1,14 @@
 - name: Import docker playbook
   import_playbook: playbooks/docker.yaml
 
+- name: Import caddy playbook
+  import_playbook: playbooks/caddy.yaml
+
+- name: Import mariadb playbook
+  import_playbook: playbooks/mariadb.yaml
+
 - name: Import wordpress playbook
   import_playbook: playbooks/wordpress.yaml
+
+- name: Import phpmyadmin playbook
+  import_playbook: playbooks/phpmyadmin.yaml

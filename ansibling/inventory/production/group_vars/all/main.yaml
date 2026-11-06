@@ -1,1 +1,11 @@
 docker_network_name: dot-network
+docker_db_network_name: db-network
+
+wordpress_db_name: wordpress
+wordpress_db_user: arlegir
+
+caddy_sites:
+  - address: "http://localhost"
+    upstream: "wordpress:80"
+  - address: "http://pma.localhost"
+    upstream: "phpmyadmin:80"

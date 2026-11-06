@@ -1,0 +1,28 @@
+- name: Create the app and config directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ docker_user }}"
+    mode: "0755"
+  loop:
+    - "{{ caddy_app_dir }}"
+    - "{{ caddy_app_dir }}/conf"
+
+- name: Render the Caddyfile
+  ansible.builtin.template:
+    src: Caddyfile.j2
+    dest: "{{ caddy_app_dir }}/conf/Caddyfile"
+    mode: "0644"
+  notify: Reload Caddy
+
+- name: Render the compose file
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: "{{ caddy_app_dir }}/compose.yaml"
+    mode: "0644"
+
+- name: Manage the Caddy stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ caddy_app_dir }}"
+    state: "{{ caddy_state }}"
+    remove_volumes: "{{ caddy_remove_volumes }}"

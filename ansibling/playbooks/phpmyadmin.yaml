@@ -1,0 +1,5 @@
+- name: Deploy phpmyadmin
+  hosts: dependencies
+  become: true
+  roles:
+    - phpmyadmin

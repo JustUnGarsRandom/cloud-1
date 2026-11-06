@@ -27,3 +27,8 @@
   community.docker.docker_network:
     name: "{{ docker_network_name }}"
     state: present
+
+- name: Create the db private network
+  community.docker.docker_network:
+    name: "{{ docker_db_network_name }}"
+    state: present

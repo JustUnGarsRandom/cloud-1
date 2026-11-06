@@ -1,37 +1,24 @@
 services:
-  db:
-    image: {{ wordpress_db_image }}
-    restart: unless-stopped
-    environment:
-      MARIADB_DATABASE: {{ wordpress_db_name }}
-      MARIADB_USER: {{ wordpress_db_user }}
-      MARIADB_PASSWORD: "{{ vault_wordpress_db_password }}"
-      MARIADB_ROOT_PASSWORD: "{{ vault_mariadb_root_password }}"
-    volumes:
-      - db_data:/var/lib/mysql
-    networks: [backend]
-
   wordpress:
     image: {{ wordpress_image }}
     restart: unless-stopped
-    depends_on: [db]
     environment:
-      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_HOST: mariadb
       WORDPRESS_DB_NAME: {{ wordpress_db_name }}
       WORDPRESS_DB_USER: {{ wordpress_db_user }}
       WORDPRESS_DB_PASSWORD: "{{ vault_wordpress_db_password }}"
     volumes:
       - wp_data:/var/www/html
-    ports:
-      - "127.0.0.1:{{ wordpress_http_port }}:80"
-    networks: [backend, proxy]
+    networks: [db, proxy]
 
 volumes:
   db_data:
   wp_data:
 
 networks:
-  backend:
+  db:
+    external: true
+    name: {{ docker_db_network_name }}
   proxy:
     external: true
     name: {{ docker_network_name }}

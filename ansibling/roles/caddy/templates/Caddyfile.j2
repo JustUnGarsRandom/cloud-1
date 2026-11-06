@@ -1,0 +1,5 @@
+{% for site in caddy_sites %}
+{{ site.address }} {
+    reverse_proxy {{ site.upstream }}
+}
+{% endfor %}
