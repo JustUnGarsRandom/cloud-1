@@ -2,6 +2,11 @@ all:
   children:
     cloud1:
       hosts:
-        localhost:
-          ansible_connection: local
+        cloud.alegrix.fr:
+          ansible_user: ubuntu
+          ansible_ssh_private_key_file: ~/cloud/test1-cloud.pem
+          ansible_python_interpreter: /usr/bin/python3
+        cloud2.alegrix.fr:
+          ansible_user: ubuntu
+          ansible_ssh_private_key_file: ~/cloud/test1-cloud.pem
           ansible_python_interpreter: /usr/bin/python3
