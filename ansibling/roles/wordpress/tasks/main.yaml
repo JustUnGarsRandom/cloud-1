@@ -5,6 +5,13 @@
     owner: "{{ docker_user }}"
     mode: "0755"
 
+- name: Deploy WordPress extra config
+  ansible.builtin.template:
+    src: wp-config-extra.php.j2
+    dest: "{{ wordpress_app_dir }}/wp-config-extra.php"
+    mode: "0644"
+  register: wordpress_extra_config
+
 - name: Render the compose file
   ansible.builtin.template:
     src: compose.yaml.j2
@@ -16,3 +23,4 @@
     project_src: "{{ wordpress_app_dir }}"
     state: "{{ wordpress_state }}"
     remove_volumes: "{{ wordpress_remove_volumes }}"
+    recreate: "{{ 'always' if wordpress_extra_config is changed else 'auto' }}"
