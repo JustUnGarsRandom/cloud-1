@@ -7,8 +7,10 @@ services:
       WORDPRESS_DB_NAME: {{ wordpress_db_name }}
       WORDPRESS_DB_USER: {{ wordpress_db_user }}
       WORDPRESS_DB_PASSWORD: "{{ vault_wordpress_db_password }}"
+      WORDPRESS_CONFIG_EXTRA_FILE: /run/config/wp-config-extra.php
     volumes:
       - wp_data:/var/www/html
+      - ./wp-config-extra.php:/run/config/wp-config-extra.php:ro
     networks: [db, proxy]
 
 volumes:

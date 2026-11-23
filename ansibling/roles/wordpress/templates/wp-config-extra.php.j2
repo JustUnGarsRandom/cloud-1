@@ -1,0 +1,5 @@
+define('WP_HOME', 'https://{{ wordpress_domain }}');
+define('WP_SITEURL', 'https://{{ wordpress_domain }}');
+if (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') {
+    $_SERVER['HTTPS'] = 'on';
+}

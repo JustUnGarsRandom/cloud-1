@@ -4,8 +4,10 @@ docker_db_network_name: db-network
 wordpress_db_name: wordpress
 wordpress_db_user: arlegir
 
+wordpress_domain: cloud.alegrix.fr
+
 caddy_sites:
-  - address: "http://cloud.alegrix.fr"
-    upstream: "wordpress:80"
+  - address: "https://{{ wordpress_domain}}"
+    upstream: "wordpress:443"
   - address: "http://pma.localhost"
     upstream: "phpmyadmin:80"
