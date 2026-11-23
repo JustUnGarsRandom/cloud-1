@@ -1,3 +1,6 @@
+- name: Import ufw playbook
+  import_playbook: playbooks/ufw.yaml
+
 - name: Import docker playbook
   import_playbook: playbooks/docker.yaml
 
