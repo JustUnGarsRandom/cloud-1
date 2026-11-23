@@ -5,7 +5,7 @@ wordpress_db_name: wordpress
 wordpress_db_user: arlegir
 
 caddy_sites:
-  - address: "http://localhost"
-    upstream: "wordpress:80"
+  - address: "https://cloud.alegrix.fr"
+    upstream: "wordpress:443"
   - address: "http://pma.localhost"
     upstream: "phpmyadmin:80"
