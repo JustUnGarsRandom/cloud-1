@@ -5,8 +5,8 @@ services:
     restart: unless-stopped
     environment:
       MARIADB_ROOT_PASSWORD: "{{ vault_mariadb_root_password }}"
-      MARIADB_DATABASE: {{ wordpress_db_name }}
-      MARIADB_USER: {{ wordpress_db_user }}
+      MARIADB_DATABASE: {{ mariadb_database }}
+      MARIADB_USER: {{ mariadb_user }}
       MARIADB_PASSWORD: "{{ vault_wordpress_db_password }}"
       MARIADB_ROOT_HOST: localhost
     volumes:

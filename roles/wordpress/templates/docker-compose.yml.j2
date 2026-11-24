@@ -3,7 +3,7 @@ services:
     image: {{ wordpress_image }}
     restart: unless-stopped
     environment:
-      WORDPRESS_DB_HOST: mariadb
+      WORDPRESS_DB_HOST: {{ wordpress_db_host }}
       WORDPRESS_DB_NAME: {{ wordpress_db_name }}
       WORDPRESS_DB_USER: {{ wordpress_db_user }}
       WORDPRESS_DB_PASSWORD: "{{ vault_wordpress_db_password }}"
@@ -20,7 +20,7 @@ services:
     user: "33:33"
     depends_on: [wordpress]
     environment:
-      WORDPRESS_DB_HOST: mariadb
+      WORDPRESS_DB_HOST: {{ wordpress_db_host }}
       WORDPRESS_DB_NAME: {{ wordpress_db_name }}
       WORDPRESS_DB_USER: {{ wordpress_db_user }}
       WORDPRESS_DB_PASSWORD: "{{ vault_wordpress_db_password }}"
@@ -53,7 +53,7 @@ services:
 volumes:
   wp_data:
     external: true
-    name: {{ docker_wordpress_volume_name }}
+    name: {{ wordpress_volume_name }}
 
 networks:
   db:

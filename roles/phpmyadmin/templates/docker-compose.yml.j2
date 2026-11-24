@@ -4,7 +4,7 @@ services:
     container_name: phpmyadmin
     restart: unless-stopped
     environment:
-      PMA_HOST: mariadb
+      PMA_HOST: {{ phpmyadmin_db_host }}
       PMA_ARBITRARY: "0"
     networks: [db, proxy]
 

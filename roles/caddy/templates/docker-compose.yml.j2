@@ -18,7 +18,7 @@ volumes:
   caddy_config:
   wp_data:
     external: true
-    name: {{ docker_wordpress_volume_name }}
+    name: {{ caddy_wordpress_volume_name }}
 
 networks:
   proxy:

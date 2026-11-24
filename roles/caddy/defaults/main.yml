@@ -2,3 +2,7 @@ caddy_app_dir: /opt/caddy
 caddy_image: caddy:2
 caddy_state: present
 caddy_remove_volumes: false
+
+caddy_wordpress_volume_name: wordpress_data
+
+caddy_sites: []
