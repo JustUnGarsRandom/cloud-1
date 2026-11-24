@@ -5,6 +5,7 @@ services:
     restart: unless-stopped
     environment:
       PMA_HOST: mariadb
+      PMA_ARBITRARY: "0"
     networks: [db, proxy]
 
 networks:

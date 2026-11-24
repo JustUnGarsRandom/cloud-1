@@ -1,5 +1,10 @@
 {% for site in caddy_sites %}
 {{ site.address }} {
+{% if site.basic_auth | default(false) %}
+    basic_auth {
+        {{ vault_pma_auth_user }} {{ vault_pma_auth_hash }}
+    }
+{% endif %}
 {% if site.php_upstream is defined %}
     root * /var/www/html
     php_fastcgi {{ site.php_upstream }}

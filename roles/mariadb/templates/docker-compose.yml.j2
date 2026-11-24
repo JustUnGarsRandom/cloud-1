@@ -8,6 +8,7 @@ services:
       MARIADB_DATABASE: {{ wordpress_db_name }}
       MARIADB_USER: {{ wordpress_db_user }}
       MARIADB_PASSWORD: "{{ vault_wordpress_db_password }}"
+      MARIADB_ROOT_HOST: localhost
     volumes:
       - db_data:/var/lib/mysql
     networks: [db]
