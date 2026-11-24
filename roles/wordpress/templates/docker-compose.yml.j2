@@ -13,6 +13,42 @@ services:
       - ./wp-config-extra.php:/run/config/wp-config-extra.php:ro
     networks: [db, proxy]
 
+  wpcli:
+    image: wordpress:cli
+    restart: "no"
+    user: "33:33"
+    depends_on: [wordpress]
+    environment:
+      WORDPRESS_DB_HOST: mariadb
+      WORDPRESS_DB_NAME: {{ wordpress_db_name }}
+      WORDPRESS_DB_USER: {{ wordpress_db_user }}
+      WORDPRESS_DB_PASSWORD: "{{ vault_wordpress_db_password }}"
+      WORDPRESS_CONFIG_EXTRA_FILE: /run/config/wp-config-extra.php
+      WP_ADMIN_PASSWORD: "{{ vault_wordpress_admin_password }}"
+      WP_USER_PASSWORD: "{{ vault_wordpress_user_password }}"
+    volumes:
+      - wp_data:/var/www/html
+      - ./wp-config-extra.php:/run/config/wp-config-extra.php:ro
+    networks: [db]
+    command:
+      - sh
+      - -c
+      - |
+        for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+          { wp core is-installed || wp core install \
+              --url=https://{{ wordpress_domain }} \
+              --title="{{ wordpress_title }}" \
+              --admin_user={{ wordpress_admin_user }} \
+              --admin_password="$$WP_ADMIN_PASSWORD" \
+              --admin_email={{ wordpress_admin_email }} \
+              --skip-email; } &&
+          { wp user get {{ wordpress_user }} >/dev/null 2>&1 || wp user create \
+              {{ wordpress_user }} {{ wordpress_user_email }} \
+              --role=author --user_pass="$$WP_USER_PASSWORD"; } && exit 0
+          sleep 5
+        done
+        exit 1
+
 volumes:
   wp_data:
     external: true

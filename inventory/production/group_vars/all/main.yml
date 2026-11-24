@@ -5,3 +5,10 @@ docker_wordpress_volume_name: wordpress_data
 
 wordpress_db_name: wordpress
 wordpress_db_user: arlegir
+
+wordpress_title: Cloud-1
+wordpress_admin_user: arlegir
+wordpress_admin_email: very-original@gmail.com
+
+wordpress_user: rigelra
+wordpress_user_email: not-original@gmail.com
