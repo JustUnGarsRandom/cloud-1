@@ -23,6 +23,11 @@
     groups: docker
     append: true
 
+- name: Create the shared WordPress files volume
+  community.docker.docker_volume:
+    name: "{{ docker_wordpress_volume_name }}"
+    state: present
+
 - name: Create the shared network
   community.docker.docker_network:
     name: "{{ docker_network_name }}"

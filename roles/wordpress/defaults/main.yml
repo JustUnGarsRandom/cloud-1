@@ -1,4 +1,4 @@
 wordpress_app_dir: /opt/wordpress
-wordpress_image: wordpress:6-apache
+wordpress_image: wordpress:6-fpm
 wordpress_state: present
 wordpress_remove_volumes: false

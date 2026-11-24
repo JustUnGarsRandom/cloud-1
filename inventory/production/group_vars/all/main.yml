@@ -1,6 +1,7 @@
 docker_network_name: dot-network
 docker_db_network_name: db-network
 
+docker_wordpress_volume_name: wordpress_data
+
 wordpress_db_name: wordpress
 wordpress_db_user: arlegir
-
