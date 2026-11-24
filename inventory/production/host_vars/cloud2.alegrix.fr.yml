@@ -2,6 +2,6 @@ wordpress_domain: cloud2.alegrix.fr
 
 caddy_sites:
   - address: "https://{{ wordpress_domain }}"
-    upstream: "wordpress:80"
+    php_upstream: "wordpress:9000"
   - address: "https://pma2.alegrix.fr"
     upstream: "phpmyadmin:80"
