@@ -1,9 +1,25 @@
+- name: Check the required variables
+  ansible.builtin.assert:
+    that:
+      - wordpress_domain is defined
+      - wordpress_admin_email is defined
+      - wordpress_user_email is defined
+      - vault_wordpress_db_password is defined
+      - vault_wordpress_admin_password is defined
+      - vault_wordpress_user_password is defined
+    quiet: true
+
 - name: Create the app directory
   ansible.builtin.file:
     path: "{{ wordpress_app_dir }}"
     state: directory
     owner: "{{ docker_user }}"
     mode: "0755"
+
+- name: Create the WordPress files volume
+  community.docker.docker_volume:
+    name: "{{ wordpress_volume_name }}"
+    state: present
 
 - name: Deploy WordPress extra config
   ansible.builtin.template:

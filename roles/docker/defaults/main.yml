@@ -2,4 +2,6 @@ docker_packages:
   - docker.io
   - docker-buildx
   - docker-compose-v2
-docker_network_name: proxy
+docker_user: "{{ ansible_user | default('ubuntu') }}"
+docker_network_name: dot-network
+docker_db_network_name: db-network

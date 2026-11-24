@@ -2,3 +2,6 @@ mariadb_app_dir: /opt/mariadb
 mariadb_image: mariadb:11
 mariadb_state: present
 mariadb_remove_volumes: false
+
+mariadb_database: "{{ wordpress_db_name | default('wordpress') }}"
+mariadb_user: "{{ wordpress_db_user | default('wordpress') }}"
