@@ -5,3 +5,4 @@ caddy_sites:
     php_upstream: "wordpress:9000"
   - address: "https://pma2.alegrix.fr"
     upstream: "phpmyadmin:80"
+    basic_auth: true
