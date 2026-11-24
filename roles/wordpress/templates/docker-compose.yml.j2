@@ -14,8 +14,9 @@ services:
     networks: [db, proxy]
 
 volumes:
-  db_data:
   wp_data:
+    external: true
+    name: {{ docker_wordpress_volume_name }}
 
 networks:
   db:

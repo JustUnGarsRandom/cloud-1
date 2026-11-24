@@ -10,11 +10,15 @@ services:
       - ./conf:/etc/caddy:ro
       - caddy_data:/data
       - caddy_config:/config
+      - wp_data:/var/www/html:ro
     networks: [proxy]
 
 volumes:
   caddy_data:
   caddy_config:
+  wp_data:
+    external: true
+    name: {{ docker_wordpress_volume_name }}
 
 networks:
   proxy:
