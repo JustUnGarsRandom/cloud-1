@@ -1,1 +1,3 @@
+phpmyadmin_app_dir: /opt/phpmyadmin
 phpmyadmin_image: phpmyadmin:5
+phpmyadmin_state: present
