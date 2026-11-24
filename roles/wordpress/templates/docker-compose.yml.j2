@@ -15,6 +15,7 @@ services:
 
   wpcli:
     image: wordpress:cli
+    profiles: [setup]
     restart: "no"
     user: "33:33"
     depends_on: [wordpress]

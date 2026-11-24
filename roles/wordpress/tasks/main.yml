@@ -24,3 +24,11 @@
     state: "{{ wordpress_state }}"
     remove_volumes: "{{ wordpress_remove_volumes }}"
     recreate: "{{ 'always' if wordpress_extra_config is changed else 'auto' }}"
+
+- name: Install WordPress and create users (WP-CLI)
+  ansible.builtin.command:
+    cmd: docker compose run --rm -T wpcli
+    chdir: "{{ wordpress_app_dir }}"
+  when: wordpress_state == 'present'
+  register: wordpress_wpcli
+  changed_when: "'Success:' in wordpress_wpcli.stdout"
