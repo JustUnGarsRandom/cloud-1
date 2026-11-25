@@ -1,1 +1,1 @@
-docker_user: arlegir
+docker_user: "{{ ansible_user }}"
