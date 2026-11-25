@@ -5,6 +5,7 @@
       - python3-docker
     state: present
     update_cache: true
+    cache_valid_time: 3600
 
 - name: Install Docker packages
   ansible.builtin.apt:

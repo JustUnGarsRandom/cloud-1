@@ -1,17 +1,10 @@
-- name: Import ufw playbook
-  import_playbook: playbooks/ufw.yml
-
-- name: Import docker playbook
-  import_playbook: playbooks/docker.yml
-
-- name: Import mariadb playbook
-  import_playbook: playbooks/mariadb.yml
-
-- name: Import wordpress playbook
-  import_playbook: playbooks/wordpress.yml
-
-- name: Import phpmyadmin playbook
-  import_playbook: playbooks/phpmyadmin.yml
-
-- name: Import caddy playbook
-  import_playbook: playbooks/caddy.yml
+- name: Deploy the cloud-1 stack
+  hosts: cloud1
+  become: true
+  roles:
+    - ufw
+    - docker
+    - mariadb
+    - wordpress
+    - phpmyadmin
+    - caddy

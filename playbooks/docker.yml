@@ -1,5 +1,0 @@
-- name: Prepare Docker host
-  hosts: cloud1
-  become: true
-  roles:
-    - docker

@@ -1,5 +1,0 @@
-- name: Deploy mariadb
-  hosts: cloud1
-  become: true
-  roles:
-    - mariadb

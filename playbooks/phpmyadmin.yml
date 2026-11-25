@@ -1,5 +1,0 @@
-- name: Deploy phpmyadmin
-  hosts: cloud1
-  become: true
-  roles:
-    - phpmyadmin
