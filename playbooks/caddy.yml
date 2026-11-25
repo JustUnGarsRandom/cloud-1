@@ -1,5 +1,0 @@
-- name: Deploy Caddy
-  hosts: cloud1
-  become: true
-  roles:
-    - caddy

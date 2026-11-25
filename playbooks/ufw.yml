@@ -1,5 +1,0 @@
-- name: Deploy ufw
-  hosts: cloud1
-  become: true
-  roles:
-    - ufw
