@@ -7,3 +7,7 @@ data "aws_ami" "ubuntu" {
     values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-20261129"]
   }
 }
+
+data "aws_key_pair" "ssh" {
+  key_name = "test1-cloud"
+}
