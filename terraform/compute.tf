@@ -23,4 +23,7 @@ resource "aws_instance" "cloud" {
   tags = {
     Name = each.key
   }
+  lifecycle {
+    ignore_changes = [ami]
+  }
 }
