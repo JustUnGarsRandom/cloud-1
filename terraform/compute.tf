@@ -15,7 +15,6 @@ data "aws_key_pair" "ssh" {
 resource "aws_instance" "cloud" {
   for_each = toset(["cloud.alegrix.fr", "cloud2.alegrix.fr"])
 
-
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = "t3.micro"
   key_name               = data.aws_key_pair.ssh.key_name
@@ -24,9 +23,4 @@ resource "aws_instance" "cloud" {
   tags = {
     Name = each.key
   }
-}
-
-moved {
-  from = aws_instance.cloud
-  to   = aws_instance.cloud["cloud.alegrix.fr"]
 }
