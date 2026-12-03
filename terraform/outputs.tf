@@ -7,5 +7,5 @@ output "ami_name" {
 }
 
 output "cloud_public_ip" {
-  value = resource.aws_instance.cloud.public_ip
+  value = { for name, instance in aws_instance.cloud : name => instance.public_ip }
 }
