@@ -11,3 +11,14 @@ data "aws_ami" "ubuntu" {
 data "aws_key_pair" "ssh" {
   key_name = "test1-cloud"
 }
+
+resource "aws_instance" "cloud" {
+  ami                    = data.aws_ami.ubuntu.id
+  instance_type          = "t3.micro"
+  key_name               = data.aws_key_pair.ssh.key_name
+  vpc_security_group_ids = [aws_security_group.web.id]
+
+  tags = {
+    Name = "cloud.alegrix.fr"
+  }
+}
