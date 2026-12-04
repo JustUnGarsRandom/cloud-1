@@ -13,10 +13,10 @@ data "aws_key_pair" "ssh" {
 }
 
 resource "aws_instance" "cloud" {
-  for_each = toset(["cloud.alegrix.fr", "cloud2.alegrix.fr"])
+  for_each = toset(var.hosts_names)
 
   ami                    = data.aws_ami.ubuntu.id
-  instance_type          = "t3.micro"
+  instance_type          = var.instance_type
   key_name               = data.aws_key_pair.ssh.key_name
   vpc_security_group_ids = [aws_security_group.web.id]
 
