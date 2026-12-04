@@ -2,10 +2,11 @@
 
 Automated deployment of a WordPress infrastructure on remote cloud servers, inspired by the 42 project *Inception*.
 
-One Ansible command turns fresh Ubuntu instances into secured HTTPS websites running **WordPress**, **MariaDB** and **phpMyAdmin**, with one process per container.
+**Terraform** creates the AWS servers and their firewall, then one Ansible command turns them into secured HTTPS websites running **WordPress**, **MariaDB** and **phpMyAdmin**, with one process per container.
 
 ```bash
-ansible-playbook -J site.yml
+cd terraform && terraform apply      # 1. create the servers
+cd ../ansible && ansible-playbook -J site.yml   # 2. configure them
 ```
 
 ## Architecture
@@ -46,17 +47,19 @@ All images are official Docker images.
 
 ## Hosting on AWS
 
-We host the project on **AWS EC2** instances running **Ubuntu 24.04**.
+We host the project on **AWS EC2** instances (region `eu-north-1`) running **Ubuntu 24.04**, created by Terraform (see [Provisioning with Terraform](#provisioning-with-terraform)).
 
 - **Access:** SSH with a private key, as the `ubuntu` user. Ansible uses `sudo` to run tasks as root.
-- **Security Group:** inbound traffic must be limited to TCP `22` (SSH), `80` (HTTP) and `443` (HTTPS).
+- **Security Group:** created by Terraform. Inbound traffic is limited to TCP `22` (SSH, only from the allowed IPs), `80` (HTTP) and `443` (HTTPS).
 - **DNS:** each domain must point to the public IP of its instance.
 - **Public IP:** without an Elastic IP, it changes after a stop/start, so DNS records must be updated.
-- **Costs:** stop unused instances, and check which resources are still billed.
+- **Costs:** stop unused instances, and check which resources are still billed. `terraform destroy` removes everything it created.
 
 ## Multi-server hosting
 
 The playbook deploys to every host of the `cloud1` group **in parallel**. Each server has its own domains, database and content.
+
+The hosts are not listed by hand: the inventory is **dynamic**. The `amazon.aws.aws_ec2` plugin (`ansible/inventory/production/aws_ec2.yml`) asks AWS for the instances that are `running` and whose `Name` tag matches `cloud*alegrix.fr`, uses the tag as the hostname and the public IP as `ansible_host`, and puts them all in the `cloud1` group. Terraform sets that tag, so a new server is picked up automatically.
 
 | Server | Website                      | phpMyAdmin                |
 |--------|------------------------------|---------------------------|
@@ -65,25 +68,55 @@ The playbook deploys to every host of the `cloud1` group **in parallel**. Each s
 
 Shared settings live in `group_vars/`, per-server settings (domain, routes) in `host_vars/`.
 
+## Provisioning with Terraform
+
+The `terraform/` directory creates what Ansible needs: the EC2 instances and their firewall.
+
+| File                     | Content                                                              |
+|--------------------------|----------------------------------------------------------------------|
+| `terraform.tf`           | Terraform settings, AWS provider `~> 6.0`                            |
+| `providers.tf`           | AWS provider, region `eu-north-1`                                    |
+| `compute.tf`             | Latest Ubuntu 24.04 AMI (Canonical), existing key pair, one `aws_instance` per host name |
+| `network.tf`             | Security Group `nuagedistant-web`: SSH from `ssh_ips`, HTTP/HTTPS from anywhere, all outbound |
+| `variables.tf`           | Inputs (below)                                                       |
+| `outputs.tf`             | AMI id and name, public IP of each instance                          |
+
+| Variable        | Default                                  | Meaning                                         |
+|-----------------|------------------------------------------|-------------------------------------------------|
+| `hosts_names`   | `cloud.alegrix.fr`, `cloud2.alegrix.fr`  | One instance per name, used as its `Name` tag   |
+| `instance_type` | `t3.micro`                               | EC2 instance type                               |
+| `ssh_ips`       | `81.255.67.28/32`                        | CIDR blocks allowed to connect in SSH, **set your own IP** |
+
+Notes:
+
+- The SSH key pair `test1-cloud` must already exist in AWS (it is read, not created). Its private key is the one Ansible uses.
+- `lifecycle { ignore_changes = [ami] }`: when Canonical publishes a new image, existing instances are **not** destroyed and recreated.
+- State files (`*.tfstate`) and `*.tfvars` are git-ignored.
+
 ## Project structure
 
 ```text
 .
-├── ansible.cfg                 # Default inventory and roles path
-├── site.yml                    # Main playbook
-├── collections/
-│   └── requirements.yml        # Ansible collections (pinned versions)
-├── inventory/production/
-│   ├── hosts.yml               # Target servers
-│   ├── group_vars/all/         # Shared variables and encrypted vault
-│   └── host_vars/              # One file per server
-└── roles/
-    ├── ufw/                    # Firewall: allow 22, 80, 443, default deny
-    ├── docker/                 # Docker, Compose and networks
-    ├── mariadb/                # Database
-    ├── wordpress/              # WordPress and WP-CLI setup
-    ├── phpmyadmin/             # Database interface
-    └── caddy/                  # Reverse proxy and TLS
+├── terraform/                  # Infrastructure: servers and firewall
+│   ├── terraform.tf  providers.tf
+│   ├── compute.tf  network.tf
+│   └── variables.tf  outputs.tf
+└── ansible/                    # Configuration of the servers
+    ├── ansible.cfg             # Default inventory and roles path
+    ├── site.yml                # Main playbook
+    ├── collections/
+    │   └── requirements.yml    # Ansible collections (pinned versions)
+    ├── inventory/production/
+    │   ├── aws_ec2.yml         # Dynamic inventory: running EC2 instances
+    │   ├── group_vars/all/     # Shared variables and encrypted vault
+    │   └── host_vars/          # One file per server
+    └── roles/
+        ├── ufw/                # Firewall: allow 22, 80, 443, default deny
+        ├── docker/             # Docker, Compose and networks
+        ├── mariadb/            # Database
+        ├── wordpress/          # WordPress and WP-CLI setup
+        ├── phpmyadmin/         # Database interface
+        └── caddy/              # Reverse proxy and TLS
 ```
 
 Roles run in the order set in `site.yml`: `ufw`, `docker`, `mariadb`, `wordpress`, `phpmyadmin`, `caddy`.
@@ -96,24 +129,44 @@ Each service role renders its own `docker-compose.yml` from a Jinja2 template in
 
 | Where            | What is needed                                                    |
 |------------------|-------------------------------------------------------------------|
-| Your machine     | Ansible (and `ansible-lint` for linting)                          |
-| Target servers   | Ubuntu 22.04 LTS-like OS, SSH daemon, Python 3, `sudo` access     |
-| Network          | DNS records set, ports 22, 80 and 443 open                        |
+| Your machine     | Terraform, Ansible (and `ansible-lint` for linting), AWS CLI (`awscli` package) |
+| AWS              | An account, credentials configured with the AWS CLI (`aws configure`), and the key pair `test1-cloud` in `eu-north-1` |
+| Network          | DNS records pointing to the instances, ports 22, 80 and 443 open  |
 
-Docker and every other dependency are installed by the playbook.
+Docker and every other dependency are installed on the servers by the playbook. The same AWS credentials are used by Terraform and by the Ansible inventory.
 
-### 1. Install the Ansible collections
+### 1. Create the servers with Terraform
 
 ```bash
+cd terraform
+terraform init
+terraform plan
+terraform apply
+```
+
+Override the defaults in a `terraform.tfvars` file if needed, at least `ssh_ips` with your own IP:
+
+```hcl
+ssh_ips = ["203.0.113.4/32"]
+```
+
+`terraform output cloud_public_ip` shows the public IP of each instance. Point the matching DNS records (website and phpMyAdmin) to them.
+
+### 2. Install the Ansible collections
+
+The following steps run in the `ansible/` directory.
+
+```bash
+cd ../ansible
 ansible-galaxy collection install -r collections/requirements.yml
 ```
 
-### 2. Add the SSH key
+### 3. Add the SSH key
 
-The inventory expects the key at `~/.ssh/secret-ssh.pem`:
+Set `ansible_ssh_private_key_file` in `inventory/production/group_vars/all/cloud1.yml` to the path of your private key (`/path/to/secret`), and restrict its permissions:
 
 ```bash
-chmod 400 ~/.ssh/secret-ssh.pem
+chmod 400 /path/to/secret
 ```
 
 Connect to each server once to accept its host key:
@@ -123,7 +176,7 @@ ssh -i /path/to/secret ubuntu@cloud.alegrix.fr
 ssh -i /path/to/secret ubuntu@cloud2.alegrix.fr
 ```
 
-### 3. Configure the secrets
+### 4. Configure the secrets
 
 Secrets are stored in an **Ansible Vault** encrypted file. To edit it:
 
@@ -154,10 +207,16 @@ Without our vault password, delete `vault.yml` and create your own:
 ansible-vault create inventory/production/group_vars/all/vault.yml
 ```
 
-### 4. Deploy
+### 5. Deploy
 
 ```bash
 ansible-playbook -J site.yml
+```
+
+Check which servers Ansible found before deploying:
+
+```bash
+ansible-inventory --graph
 ```
 
 To deploy a single server:
@@ -185,7 +244,7 @@ The first deployment installs WordPress automatically and creates two accounts: 
 ## Security
 
 - **Two firewall layers:**
-  - the **AWS Security Group**, limiting inbound traffic to ports `22`, `80` and `443`;
+  - the **AWS Security Group** (created by Terraform), limiting inbound traffic to ports `22` (from `ssh_ips` only), `80` and `443`;
   - **UFW**, configured by Ansible (`ufw` role) to allow TCP `22`, `80` and `443` and to **deny all other incoming traffic by default**.
 - **Single entry point:** only Caddy publishes ports (80 and 443). This matters because ports published by Docker bypass UFW.
 - **Private database:** MariaDB publishes no port and Caddy cannot reach its network. Remote root login is disabled.
@@ -237,11 +296,18 @@ Adding `mariadb_remove_volumes=true` also **permanently deletes the database**.
 
 ### Add a server
 
-1. Launch an Ubuntu instance with the same SSH key and firewall rules.
+1. Add its name to `hosts_names` in `terraform/terraform.tfvars` and run `terraform apply`. The instance gets the same SSH key and firewall.
 2. Point two DNS records to it (website and phpMyAdmin).
-3. Add the host to `inventory/production/hosts.yml`.
-4. Create `inventory/production/host_vars/<hostname>.yml`, based on an existing one.
-5. Run `ansible-playbook -J site.yml --limit <hostname>`.
+3. Create `ansible/inventory/production/host_vars/<hostname>.yml`, based on an existing one. The inventory finds the host by itself, as long as its name matches `cloud*alegrix.fr` (otherwise adjust the `tag:Name` filter in `aws_ec2.yml`).
+4. Run `ansible-playbook -J site.yml --limit <hostname>` from `ansible/`.
+
+### Destroy the servers
+
+```bash
+cd terraform && terraform destroy
+```
+
+This deletes the instances **and their Docker volumes** (database, uploads, certificates).
 
 ## Use of AI
 
