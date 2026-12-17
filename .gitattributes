@@ -1,0 +1,9 @@
+*.yml linguist-detectable
+
+*.j2                         linguist-language=Jinja linguist-detectable
+**/Caddyfile.j2              linguist-language=Caddyfile linguist-detectable
+**/docker-compose.yml.j2     linguist-language=YAML linguist-detectable
+**/wp-config-extra.php.j2    linguist-language=PHP
+
+*.tfvars.example             linguist-language=HCL
+.terraform.lock.hcl          linguist-generated
